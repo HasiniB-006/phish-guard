@@ -25,16 +25,35 @@ def initialize_database():
         )
     """)
 
+    columns = [
+        row["name"]
+        for row in connection.execute(
+            "PRAGMA table_info(scam_reports)"
+        ).fetchall()
+    ]
+
+    if "risk_level" not in columns:
+        connection.execute(
+            "ALTER TABLE scam_reports ADD COLUMN risk_level TEXT"
+        )
+
+    if "risk_score" not in columns:
+        connection.execute(
+            "ALTER TABLE scam_reports ADD COLUMN risk_score INTEGER"
+        )
+
     # Quiz results table
     connection.execute("""
-        CREATE TABLE IF NOT EXISTS quiz_results (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            quiz_name TEXT NOT NULL,
-            score INTEGER NOT NULL,
-            total_questions INTEGER NOT NULL,
-            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-        )
-    """)
+    CREATE TABLE IF NOT EXISTS scam_reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category TEXT NOT NULL,
+        description TEXT NOT NULL,
+        campus_area TEXT,
+        risk_level TEXT,
+        risk_score INTEGER,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+""")
 
     connection.commit()
     connection.close()

@@ -3,6 +3,7 @@
 from flask import Flask, request, jsonify
 from database import get_db_connection, initialize_database
 from trust_meter import analyze_url, analyze_message
+from campus_detector import analyze_campus_message
 
 app = Flask(__name__)
 
@@ -82,6 +83,37 @@ def check_message():
         **result
     })
 
+# CAMPUS SCAM RADAR - MESSAGE ANALYSIS API
+@app.route("/api/campus-analyze", methods=["POST"])
+def analyze_campus():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    message = data.get("message", "")
+
+    if not isinstance(message, str) or not message.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Message is required"
+        }), 400
+
+    message = message.strip()
+
+    result = analyze_campus_message(message)
+
+    return jsonify({
+        "status": "success",
+        "type": "campus_message",
+        "input": message,
+        **result
+    })
+
 
 # CAMPUS SCAM RADAR - SUBMIT REPORT
 @app.route("/api/reports", methods=["POST"])
@@ -89,35 +121,65 @@ def submit_report():
 
     data = request.get_json(silent=True)
 
-    if not data:
+    if not isinstance(data, dict):
         return jsonify({
-            "error": "Please provide report details"
+            "status": "error",
+            "message": "Please provide report details"
         }), 400
 
-    category = data.get("category")
-    description = data.get("description")
+    category = data.get("category", "")
+    description = data.get("description", "")
     campus_area = data.get("campus_area", "")
 
-    if not category or not description:
+    if not isinstance(category, str) or not category.strip():
         return jsonify({
-            "error": "Category and description are required"
+            "status": "error",
+            "message": "Category is required"
         }), 400
 
+    if not isinstance(description, str) or not description.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Description is required"
+        }), 400
+
+    if not isinstance(campus_area, str):
+        return jsonify({
+            "status": "error",
+            "message": "Campus area must be text"
+        }), 400
+
+    category = category.strip()
+    description = description.strip()
+    campus_area = campus_area.strip()
+
+    # Analyze the submitted report
+    result = analyze_campus_message(description)
+
+    # Store report and analysis result
     connection = get_db_connection()
 
     connection.execute("""
         INSERT INTO scam_reports
-        (category, description, campus_area)
-        VALUES (?, ?, ?)
-    """, (category, description, campus_area))
+        (category, description, campus_area, risk_level, risk_score)
+        VALUES (?, ?, ?, ?, ?)
+    """, (
+        category,
+        description,
+        campus_area,
+        result["risk_level"],
+        result["risk_score"]
+    ))
 
     connection.commit()
     connection.close()
 
     return jsonify({
         "status": "success",
-        "message": "Scam report submitted successfully"
+        "message": "Scam report submitted successfully",
+        "report_analysis": result
     }), 201
+
 
 
 # CAMPUS SCAM RADAR - VIEW REPORTS

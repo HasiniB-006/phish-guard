@@ -160,16 +160,17 @@ def submit_report():
     connection = get_db_connection()
 
     connection.execute("""
-        INSERT INTO scam_reports
-        (category, description, campus_area, risk_level, risk_score)
-        VALUES (?, ?, ?, ?, ?)
-    """, (
-        category,
-        description,
-        campus_area,
-        result["risk_level"],
-        result["risk_score"]
-    ))
+    INSERT INTO scam_reports
+    (category, description, campus_area, risk_level, risk_score, verification_status)
+    VALUES (?, ?, ?, ?, ?, ?)
+""", (
+    category,
+    description,
+    campus_area,
+    result["risk_level"],
+    result["risk_score"],
+    "Pending Verification"
+))
 
     connection.commit()
     connection.close()
@@ -197,6 +198,62 @@ def get_reports():
     report_list = [dict(report) for report in reports]
 
     return jsonify(report_list)
+
+# CAMPUS SCAM RADAR - UPDATE VERIFICATION STATUS
+@app.route("/api/reports/<int:report_id>/verification", methods=["PUT"])
+def update_verification_status(report_id):
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    verification_status = data.get("verification_status", "")
+
+    allowed_statuses = [
+        "Pending Verification",
+        "Verified",
+        "Rejected"
+    ]
+
+    if verification_status not in allowed_statuses:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid verification status"
+        }), 400
+
+    connection = get_db_connection()
+
+    report = connection.execute(
+        "SELECT id FROM scam_reports WHERE id = ?",
+        (report_id,)
+    ).fetchone()
+
+    if report is None:
+        connection.close()
+        return jsonify({
+            "status": "error",
+            "message": "Report not found"
+        }), 404
+
+    connection.execute("""
+        UPDATE scam_reports
+        SET verification_status = ?
+        WHERE id = ?
+    """, (verification_status, report_id))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "message": "Verification status updated successfully",
+        "report_id": report_id,
+        "verification_status": verification_status
+    })
 
 
 # QUIZ API

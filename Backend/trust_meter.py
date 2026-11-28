@@ -1,64 +1,25 @@
 
 import re
 from urllib.parse import urlparse
-
+from url_detector import detect_url
 
 def analyze_url(url):
+    result = detect_url(url)
 
-    score = 0
-    reasons = []
-
-    url = url.strip()
-
-    parsed_url = urlparse(
-        url if "://" in url else "https://" + url
-    )
-
-    domain = parsed_url.netloc.lower()
-
-    if not domain:
-        return {
-            "risk_score": 0,
-            "classification": "Invalid URL",
-            "reasons": ["Please enter a valid URL."]
-        }
-
-    if not url.startswith("https://"):
-        score += 15
-        reasons.append("Website does not use HTTPS.")
-
-    if re.search(r"\d+\.\d+\.\d+\.\d+", domain):
-        score += 30
-        reasons.append("URL uses an IP address instead of a domain name.")
-
-    suspicious_words = [
-        "login", "verify", "update", "secure",
-        "banking", "free", "gift", "prize"
-    ]
-
-    for word in suspicious_words:
-        if word in url.lower():
-            score += 10
-            reasons.append(f"Suspicious keyword found: {word}")
-    
-    if "@" in url:
-        score += 20
-        reasons.append("URL contains an @ symbol.")
-
-    score = min(score, 100)
-
-    if score >= 60:
-        classification = "High Risk"
-    elif score >= 30:
-        classification = "Medium Risk"
-    else:
-        classification = "Low Risk"
+    risk_mapping = {
+        "Safe": "Low Risk",
+        "Suspicious": "Medium Risk",
+        "Dangerous": "High Risk"
+    }
 
     return {
-        "risk_score": score,
-        "classification": classification,
-        "reasons": reasons
+        "risk_score": result["risk_score"],
+        "classification": risk_mapping[result["classification"]],
+        "reasons": result["reasons"]
     }
+
+
+
 
 
 def analyze_message(message):

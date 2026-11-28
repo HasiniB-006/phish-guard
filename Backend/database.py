@@ -42,6 +42,11 @@ def initialize_database():
             "ALTER TABLE scam_reports ADD COLUMN risk_score INTEGER"
         )
 
+    if "verification_status" not in columns:
+        connection.execute(
+        "ALTER TABLE scam_reports ADD COLUMN verification_status TEXT DEFAULT 'Pending Verification'"
+    )
+
     # Quiz results table
     connection.execute("""
     CREATE TABLE IF NOT EXISTS scam_reports (

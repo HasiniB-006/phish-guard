@@ -29,13 +29,9 @@ document.querySelectorAll(
         const feedback = group.parentElement.querySelector(".feedback");
 
         if (feedback) {
-
             feedback.textContent = correct
-
                 ? "Correct! Pause and verify independently before sharing information."
-
                 : "Not quite. The safer choice is to pause and verify through a trusted channel.";
-
         }
 
     });
@@ -61,21 +57,6 @@ const scannerResults = document.getElementById("scannerResults");
 
 const analyseBtn = document.getElementById("analyseBtn");
 
-
-/*
-   IMPORTANT:
-   Ask your backend teammate for the actual API endpoint.
-   Put it here when they provide it.
-
-   Example format:
-   const SCANNER_API_URL = "/api/analyse";
-
-   Do not use that example unless your teammate implements it.
-*/
-
-const SCANNER_API_URL = "";
-
-
 let selectedScannerType = "url";
 
 
@@ -84,33 +65,21 @@ let selectedScannerType = "url";
 const scannerModes = {
 
     url: {
-
         label: "PASTE WEBSITE URL",
-
         placeholder: "Example: https://example.com",
-
         hint: "Paste a website URL you want to check."
-
     },
 
     email: {
-
         label: "PASTE EMAIL CONTENT",
-
         placeholder: "Paste the email subject, sender and message here...",
-
         hint: "Paste the email content, including sender details if available."
-
     },
 
     message: {
-
         label: "PASTE MESSAGE",
-
         placeholder: "Paste an SMS, WhatsApp message or suspicious text here...",
-
         hint: "Paste the message you received. Remove personal information first."
-
     }
 
 };
@@ -127,13 +96,11 @@ if (scannerTabs.length > 0) {
             scannerTabs.forEach(item => {
 
                 item.classList.remove("active");
-
                 item.setAttribute("aria-pressed", "false");
 
             });
 
             tab.classList.add("active");
-
             tab.setAttribute("aria-pressed", "true");
 
             selectedScannerType = tab.dataset.type;
@@ -141,13 +108,10 @@ if (scannerTabs.length > 0) {
             const mode = scannerModes[selectedScannerType];
 
             scannerLabel.textContent = mode.label;
-
             scannerInput.placeholder = mode.placeholder;
-
             scannerHint.textContent = mode.hint;
 
             scannerInput.value = "";
-
             scannerResults.hidden = true;
 
             scannerInput.focus();
@@ -237,39 +201,41 @@ function displayIndicators(indicators) {
 
 function displayScannerResults(data) {
 
-    const score = Number(data.trust_score);
+    const riskScore = Number(data.risk_score);
 
     if (
-        !Number.isFinite(score) ||
-        score < 0 ||
-        score > 100
+        !Number.isFinite(riskScore) ||
+        riskScore < 0 ||
+        riskScore > 100
     ) {
 
         showScannerMessage(
-            "The analysis service returned an invalid score. Please try again."
+            "The analysis service returned an invalid risk score. Please try again."
         );
 
         return;
 
     }
 
+    // Convert risk score into trust score for the frontend.
+    const trustScore = 100 - riskScore;
 
-    document.getElementById("trustScore").textContent = score;
+    document.getElementById("trustScore").textContent = trustScore;
 
     document.getElementById("scannerTrustFill").style.width =
-        `${score}%`;
-
+        `${trustScore}%`;
 
     document.getElementById("riskLevel").textContent =
-        data.risk_level || "Result unavailable";
-
+        data.classification || "Result unavailable";
 
     document.getElementById("riskDescription").textContent =
-        data.explanation || "No explanation was provided.";
+        `Risk score: ${riskScore}/100. ${
+            riskScore >= 40
+                ? "Warning signs were detected. Be careful and verify independently."
+                : "No major warning signs were detected. Always remain cautious."
+        }`;
 
-
-    displayIndicators(data.indicators);
-
+    displayIndicators(data.reasons);
 
     scannerResults.hidden = false;
 
@@ -286,17 +252,17 @@ if (scannerForm) {
 
         const content = scannerInput.value.trim();
 
-
         if (!content) {
 
             scannerInput.focus();
-
             return;
 
         }
 
-
-        if (selectedScannerType === "url" && !isValidWebsiteURL(content)) {
+        if (
+            selectedScannerType === "url" &&
+            !isValidWebsiteURL(content)
+        ) {
 
             showScannerMessage(
                 "Please enter a valid website URL beginning with http:// or https://."
@@ -305,7 +271,6 @@ if (scannerForm) {
             return;
 
         }
-
 
         if (content.length > 10000) {
 
@@ -318,18 +283,27 @@ if (scannerForm) {
         }
 
 
-        /*
-           Backend not connected yet.
-           Do not display a made-up score.
-        */
+        /* SELECT THE CORRECT BACKEND API */
 
-        if (!SCANNER_API_URL) {
+        let apiURL;
+        let requestBody;
 
-            showScannerMessage(
-                "The scanner interface is ready, but the backend analysis service has not been connected yet. Please connect the API endpoint to receive a real analysis report."
-            );
+        if (selectedScannerType === "url") {
 
-            return;
+            apiURL = "/api/analyze-url";
+
+            requestBody = {
+                url: content
+            };
+
+        } else {
+
+            // Email and Message are checked using the message detector.
+            apiURL = "/api/analyze-message";
+
+            requestBody = {
+                message: content
+            };
 
         }
 
@@ -337,7 +311,6 @@ if (scannerForm) {
         /* SHOW LOADING STATE */
 
         analyseBtn.disabled = true;
-
         analyseBtn.textContent = "Analysing...";
 
         scannerResults.hidden = false;
@@ -357,52 +330,33 @@ if (scannerForm) {
 
         try {
 
-            /* SEND INPUT TO BACKEND */
+            /* SEND INPUT TO FLASK BACKEND */
 
-            const response = await fetch(SCANNER_API_URL, {
+            const response = await fetch(apiURL, {
 
                 method: "POST",
 
                 headers: {
-
                     "Content-Type": "application/json"
-
                 },
 
-                body: JSON.stringify({
-
-                    type: selectedScannerType,
-
-                    content: content
-
-                })
+                body: JSON.stringify(requestBody)
 
             });
 
 
-            if (!response.ok) {
+            const data = await response.json();
 
-                throw new Error("The scanner service could not process the request.");
+            if (!response.ok || data.status === "error") {
+
+                throw new Error(
+                    data.message || "The scanner service could not process the request."
+                );
 
             }
 
 
-            const data = await response.json();
-
-
-            /*
-               Expected response:
-
-               {
-                   "trust_score": 85,
-                   "risk_level": "Low Risk",
-                   "explanation": "Explanation here",
-                   "indicators": [
-                       "Indicator one",
-                       "Indicator two"
-                   ]
-               }
-            */
+            /* DISPLAY ACTUAL BACKEND RESULTS */
 
             displayScannerResults(data);
 
@@ -410,7 +364,7 @@ if (scannerForm) {
         } catch (error) {
 
             showScannerMessage(
-                "Something went wrong while analysing your input. Please try again later."
+                error.message || "Something went wrong while analysing your input. Please try again."
             );
 
             console.error("Scanner error:", error);
@@ -443,29 +397,20 @@ if (trustChoices) {
 
             const score = Number(button.dataset.score);
 
-
             trustChoices.querySelectorAll(".choice").forEach(item => {
-
                 item.classList.remove("correct", "incorrect");
-
             });
-
 
             button.classList.add(
                 score === 2 ? "correct" : "incorrect"
             );
 
-
             document.getElementById("trustFill").style.width =
                 `${score * 50}%`;
 
-
             document.getElementById("trustResult").textContent =
-
                 score === 2
-
                     ? "Great choice! Checking through a trusted official channel is the safest response."
-
                     : "Good moment to pause. Avoid relying on the unexpected message; verify independently.";
 
         });

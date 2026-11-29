@@ -1,0 +1,177 @@
+
+{% extends "base.html" %}
+
+{% block title %}Cyber Awareness Academy | PhishGuard{% endblock %}
+
+{% block content %}
+
+<section class="academy-page">
+
+    <!-- HERO -->
+    <div class="academy-hero">
+        <span class="eyebrow">PHISHGUARD LEARNING ACADEMY</span>
+        <h1>Learn smart.<br><span class="gradient-text">Stay cyber safe.</span></h1>
+        <p>
+            Start with a quick assessment, explore 20 bite-sized lessons
+            and build your cybersecurity awareness step by step.
+        </p>
+    </div>
+
+    <!-- OVERALL PROGRESS -->
+    <div class="academy-progress-card">
+        <div>
+            <span class="academy-label">YOUR LEARNING JOURNEY</span>
+            <h3 id="academyProgressTitle">Your journey starts here</h3>
+            <p id="academyProgressText">Complete your pre-test to get started.</p>
+        </div>
+
+        <div class="academy-progress-track">
+            <div id="academyProgressBar"></div>
+        </div>
+    </div>
+
+    <!-- STEP 1: PRE-TEST -->
+    <section class="academy-panel" id="pretestSection">
+
+        <span class="academy-step">STEP 01 · KNOW YOUR LEVEL</span>
+        <h2>Let's test your basics.</h2>
+        <p>
+            Answer these 10 questions to understand your current
+            cybersecurity knowledge.
+        </p>
+
+        <div class="academy-info">
+            <span>10 questions</span>
+            <span>Multiple choice</span>
+            <span>Beginner level</span>
+        </div>
+
+        <div id="pretestQuestions"></div>
+
+        <button class="academy-btn" id="submitPretest">
+            Submit pre-test →
+        </button>
+
+        <div class="academy-feedback" id="pretestFeedback"></div>
+
+        <button class="academy-btn academy-secondary"
+                id="startLearningBtn" hidden>
+            Explore my learning path →
+        </button>
+
+    </section>
+
+    <!-- STEP 2: LEARNING DASHBOARD -->
+    <section class="academy-panel" id="learningDashboard" hidden>
+
+        <span class="academy-step">STEP 02 · LEARNING PATH</span>
+        <h2>Your 20-lesson journey</h2>
+        <p>
+            Learn one small concept at a time. Complete a lesson and
+            answer its mini-quiz to track your progress.
+        </p>
+
+        <div class="academy-module-grid" id="moduleGrid"></div>
+
+        <div class="academy-lesson-area" id="lessonArea">
+
+            <div class="academy-empty">
+                <span class="academy-empty-icon">✦</span>
+                <h3>Choose your first lesson</h3>
+                <p>Select any lesson above to begin learning.</p>
+            </div>
+
+        </div>
+
+        <button class="academy-btn" id="goToFinalTestBtn" hidden>
+            Take final assessment →
+        </button>
+
+    </section>
+
+    <!-- STEP 3: FINAL TEST -->
+    <section class="academy-panel" id="finaltestSection" hidden>
+
+        <span class="academy-step">STEP 03 · FINAL CHALLENGE</span>
+        <h2>Show what you've learned.</h2>
+        <p>
+            This 20-question assessment covers all four learning modules.
+        </p>
+
+        <div class="academy-info">
+            <span>20 questions</span>
+            <span>Multiple choice</span>
+            <span>All modules</span>
+        </div>
+
+        <div id="finaltestQuestions"></div>
+
+        <button class="academy-btn" id="submitFinalTest">
+            Submit final assessment →
+        </button>
+
+        <div class="academy-feedback" id="finaltestFeedback"></div>
+
+    </section>
+
+    <!-- STEP 4: RESULTS -->
+    <section class="academy-panel" id="resultsSection" hidden>
+
+        <span class="academy-step">STEP 04 · YOUR RESULTS</span>
+        <h2>Your learning report.</h2>
+        <p>Here's how far you've come on your cybersecurity journey.</p>
+
+        <div class="academy-results-grid">
+
+            <div class="academy-result-card">
+                <span>PRE-TEST</span>
+                <strong id="preScore">—</strong>
+                <small>Out of 10</small>
+            </div>
+
+            <div class="academy-result-card">
+                <span>LESSONS</span>
+                <strong id="lessonScore">0/20</strong>
+                <small>Completed</small>
+            </div>
+
+            <div class="academy-result-card">
+                <span>FINAL TEST</span>
+                <strong id="postScore">—</strong>
+                <small>Out of 20</small>
+            </div>
+
+        </div>
+
+        <div class="academy-improvement" id="comparisonText"></div>
+
+        <button class="academy-btn" id="reviewLessonsBtn">
+            Review my lessons
+        </button>
+
+        <button class="academy-btn academy-secondary" id="resetProgress">
+            Restart learning journey
+        </button>
+
+    </section>
+
+    <!-- HELP -->
+    <section class="academy-help">
+        <h3>Need help after a cyber fraud?</h3>
+        <p>
+            Visit India's official cybercrime reporting portal or call
+            the cybercrime helpline.
+        </p>
+        <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener">
+            Official Cybercrime Portal ↗
+        </a>
+        <p class="academy-helpline">Cyber fraud helpline: <strong>1930</strong></p>
+    </section>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/learning.js') }}" defer></script>
+{% endblock %}

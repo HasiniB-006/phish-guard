@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+
+{% block title %}Scammer's Desk | PhishGuard{% endblock %}
+
+{% block content %}
+
+<section class="page-hero section-wrap">
+
+    <span class="eyebrow">MODULE 01 · SCAM AWARENESS</span>
+
+    <h1>
+        Welcome to the
+        <span class="gradient-text">Scammer's Desk.</span>
+    </h1>
+
+    <p>
+        Study fictional examples to understand warning signs
+        that can appear in suspicious online communication.
+    </p>
+
+</section>
+
+
+<section class="section-wrap module-content">
+
+    <div class="info-panel">
+
+        <span class="tag">FICTIONAL EXAMPLE</span>
+
+        <h2>The too-good-to-be-true offer</h2>
+
+        <p class="sample-message">
+            "Congratulations! You have been selected for
+            a special student reward. Act quickly and share
+            sensitive details to claim it."
+        </p>
+
+        <h3>What should make you pause?</h3>
+
+        <ul class="check-list">
+
+            <li>Unexpected reward or prize</li>
+            <li>Pressure to act immediately</li>
+            <li>Request for sensitive information</li>
+            <li>No clear way to verify the sender</li>
+
+        </ul>
+
+        <div class="notice">
+            Learning point: Never share passwords, OTPs
+            or banking details to claim an unexpected offer.
+            Verify through an independent official channel.
+        </div>
+
+    </div>
+
+
+    <div class="side-panel">
+
+        <span class="eyebrow">QUICK CHECK</span>
+
+        <h3>What is the safest next step?</h3>
+
+        <div class="choice-list" data-feedback-group>
+
+            <button class="choice" data-correct="false">
+                Reply immediately to ask for the reward.
+            </button>
+
+            <button class="choice" data-correct="true">
+                Pause and verify the offer independently.
+            </button>
+
+            <button class="choice" data-correct="false">
+                Share an OTP to confirm your identity.
+            </button>
+
+        </div>
+
+        <p class="feedback" aria-live="polite"></p>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/modules.js') }}"></script>
+
+{% endblock %}

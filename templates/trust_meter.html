@@ -1,0 +1,302 @@
+
+{% extends "base.html" %}
+
+{% block title %}Victim Trust Meter | PhishGuard{% endblock %}
+
+{% block content %}
+
+<!-- PAGE INTRO -->
+<section class="page-hero section-wrap">
+
+    <span class="eyebrow">MODULE 02 · DIGITAL DECISIONS</span>
+
+    <h1>
+        Pause. Think.
+        <span class="gradient-text">Verify.</span>
+    </h1>
+
+    <p>
+        Check suspicious website URLs, emails and messages.
+        Learn to recognise warning signs before trusting online content.
+    </p>
+
+</section>
+
+
+<!-- SCANNER SECTION -->
+<section class="section-wrap module-content">
+
+    <div class="info-panel scanner-panel">
+
+        <span class="tag">PHISHGUARD SCANNER</span>
+
+        <h2>What would you like to check?</h2>
+
+        <p>
+            Select an input type and paste the content you want
+            PhishGuard to analyse.
+        </p>
+
+
+        <!-- SCANNER TABS -->
+        <div class="scanner-tabs">
+
+            <button
+                type="button"
+                class="scanner-tab active"
+                data-type="url"
+                aria-pressed="true">
+                <span>🌐</span> URL
+            </button>
+
+            <button
+                type="button"
+                class="scanner-tab"
+                data-type="email"
+                aria-pressed="false">
+                <span>✉</span> Email
+            </button>
+
+            <button
+                type="button"
+                class="scanner-tab"
+                data-type="message"
+                aria-pressed="false">
+                <span>💬</span> Message
+            </button>
+
+        </div>
+
+
+        <!-- SCANNER FORM -->
+        <form id="trustScannerForm">
+
+            <label for="scannerInput" id="scannerLabel">
+                PASTE WEBSITE URL
+            </label>
+
+            <textarea
+                id="scannerInput"
+                placeholder="Example: https://example.com"
+                required
+                maxlength="10000"
+                spellcheck="false"></textarea>
+
+            <p class="scanner-hint" id="scannerHint">
+                Paste a website URL you want to check.
+            </p>
+
+            <p class="scanner-privacy">
+                Don't paste passwords, OTPs, financial details or
+                other private information.
+            </p>
+
+            <button
+                type="submit"
+                class="btn-primary"
+                id="analyseBtn">
+
+                Analyse Now →
+
+            </button>
+
+        </form>
+
+
+        <!-- SCANNER RESULTS -->
+        <section
+            class="scanner-results"
+            id="scannerResults"
+            aria-live="polite"
+            hidden>
+
+            <span class="tag">ANALYSIS REPORT</span>
+
+            <h2>Your Trust Report</h2>
+
+            <div class="trust-score">
+
+                <span id="trustScore">--</span>
+                <span>/ 100</span>
+
+            </div>
+
+            <div class="meter-track">
+                <div
+                    class="meter-fill"
+                    id="scannerTrustFill">
+                </div>
+            </div>
+
+            <h3 id="riskLevel">Awaiting analysis</h3>
+
+            <p id="riskDescription">
+                Your analysis report will appear here.
+            </p>
+
+
+            <div class="risk-details">
+
+                <h3>Warning Indicators</h3>
+
+                <ul id="riskIndicators">
+                    <li>No analysis available yet.</li>
+                </ul>
+
+            </div>
+
+            <p class="scanner-disclaimer">
+                A trust score is an automated assessment, not a guarantee.
+                Always verify suspicious content independently.
+            </p>
+
+        </section>
+
+    </div>
+
+
+    <!-- SIDE PANEL -->
+    <aside class="side-panel">
+
+        <span class="eyebrow">STAY ALERT</span>
+
+        <h3>Think before you trust.</h3>
+
+        <p>
+            Cybercriminals may use fake websites, emails and
+            messages to trick people into sharing personal
+            information.
+        </p>
+
+        <div class="notice">
+
+            <strong>Remember:</strong>
+
+            <p>
+                Unexpected urgency, suspicious links and requests
+                for sensitive information are reasons to pause
+                and verify.
+            </p>
+
+        </div>
+
+        <div class="scanner-tips">
+
+            <h4>Quick Safety Tips</h4>
+
+            <ul>
+                <li>Check website addresses carefully.</li>
+                <li>Verify the sender independently.</li>
+                <li>Don't trust urgent payment requests.</li>
+                <li>Never share OTPs or passwords.</li>
+            </ul>
+
+        </div>
+
+    </aside>
+
+</section>
+
+
+<!-- ORIGINAL TRUST SCENARIO -->
+<section class="section-wrap scenario-section">
+
+    <div class="section-heading">
+
+        <span class="eyebrow">TEST YOUR DECISIONS</span>
+
+        <h2>Would you fall for it?</h2>
+
+        <p>
+            Explore how trust, urgency and pressure can
+            influence online decisions.
+        </p>
+
+    </div>
+
+
+    <div class="module-content">
+
+        <div class="info-panel">
+
+            <span class="tag">SCENARIO</span>
+
+            <h2>A message from an unknown number</h2>
+
+            <p class="sample-message">
+                "Your account needs urgent attention.
+                Confirm your details now to avoid interruption."
+            </p>
+
+            <p>
+                Consider the situation and choose the response
+                that best protects your information.
+            </p>
+
+
+            <div class="choice-list" id="trustChoices">
+
+                <button type="button" class="choice" data-score="0">
+                    Follow the message immediately.
+                </button>
+
+                <button type="button" class="choice" data-score="2">
+                    Use a trusted official app or website to check.
+                </button>
+
+                <button type="button" class="choice" data-score="1">
+                    Ask the unknown sender to prove who they are.
+                </button>
+
+            </div>
+
+
+            <div class="meter-wrap">
+
+                <div class="meter-track">
+
+                    <div class="meter-fill" id="trustFill"></div>
+
+                </div>
+
+                <p id="trustResult" class="feedback" aria-live="polite">
+                    Your awareness feedback will appear here.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <aside class="side-panel">
+
+            <span class="eyebrow">REMEMBER</span>
+
+            <h3>Trust should be verified.</h3>
+
+            <p>
+                Unexpected urgency is a reason to slow down,
+                not rush. Contact an organisation using details
+                you find independently.
+            </p>
+
+            <div class="notice">
+                This activity is educational. It does not measure
+                a person's real-world vulnerability or predict
+                victimisation.
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/modules.js') }}"></script>
+
+{% endblock %}

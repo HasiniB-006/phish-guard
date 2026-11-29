@@ -359,6 +359,82 @@ def submit_quiz():
     })
 
 
+# ================= SCAM SIMULATION API =================
+
+@app.route("/api/submit-simulation", methods=["POST"])
+def submit_simulation():
+
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide simulation details"
+        }), 400
+
+    simulation_name = data.get(
+        "simulation_name", "Scam Awareness Simulation"
+    )
+
+    score = data.get("score")
+    total_questions = data.get("total_questions")
+
+    if (
+        not isinstance(score, int)
+        or isinstance(score, bool)
+        or not isinstance(total_questions, int)
+        or isinstance(total_questions, bool)
+    ):
+        return jsonify({
+            "status": "error",
+            "message": "Score and total questions must be integers"
+        }), 400
+
+    if total_questions != 5 or score < 0 or score > 5:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid simulation score"
+        }), 400
+
+    connection = get_db_connection()
+
+    connection.execute("""
+        INSERT INTO simulation_results
+        (simulation_name, score, total_questions)
+        VALUES (?, ?, ?)
+    """, (simulation_name, score, total_questions))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "message": "Simulation result saved successfully",
+        "score": score,
+        "total_questions": total_questions
+    }), 201
+
+
+# ================= GET SIMULATION RESULTS =================
+
+@app.route("/api/simulation-results", methods=["GET"])
+def get_simulation_results():
+
+    connection = get_db_connection()
+
+    results = connection.execute("""
+        SELECT * FROM simulation_results
+        ORDER BY id DESC
+    """).fetchall()
+
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "results": [dict(row) for row in results]
+    }), 200
+
+
 # ================= VIEW QUIZ RESULTS =================
 
 @app.route("/api/quiz-results", methods=["GET"])

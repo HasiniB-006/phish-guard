@@ -4,6 +4,7 @@ from pathlib import Path
 
 DATABASE_NAME = Path(__file__).resolve().parent / "phishguard.db"
 
+
 def get_db_connection():
     connection = sqlite3.connect(DATABASE_NAME)
     connection.row_factory = sqlite3.Row
@@ -44,15 +45,27 @@ def initialize_database():
 
     if "verification_status" not in columns:
         connection.execute(
-        "ALTER TABLE scam_reports ADD COLUMN verification_status TEXT DEFAULT 'Pending Verification'"
-    )
+            """ALTER TABLE scam_reports
+               ADD COLUMN verification_status TEXT
+               DEFAULT 'Pending Verification'"""
+        )
 
     # Quiz results table
-        # Quiz results table
     connection.execute("""
         CREATE TABLE IF NOT EXISTS quiz_results (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             quiz_name TEXT NOT NULL,
+            score INTEGER NOT NULL,
+            total_questions INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    # Scam simulation results table
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS simulation_results (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            simulation_name TEXT NOT NULL,
             score INTEGER NOT NULL,
             total_questions INTEGER NOT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -66,4 +79,3 @@ def initialize_database():
 if __name__ == "__main__":
     initialize_database()
     print("Database created successfully!")
-

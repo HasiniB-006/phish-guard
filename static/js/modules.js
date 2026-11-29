@@ -60,6 +60,314 @@ const analyseBtn = document.getElementById("analyseBtn");
 let selectedScannerType = "url";
 
 
+/* ==========================================
+   1A. SCAM SIMULATION SYSTEM
+========================================== */
+
+const simulationChoices = document.getElementById("simulationChoices");
+
+if (simulationChoices) {
+
+    const scenarios = [
+
+        {
+            title: "The too-good-to-be-true offer",
+            message: "Congratulations! You have been selected for a special student reward. Act quickly and share sensitive details to claim it.",
+            warnings: [
+                "Unexpected reward or prize",
+                "Pressure to act immediately",
+                "Request for sensitive information",
+                "No clear way to verify the sender"
+            ],
+            question: "What is the safest next step?",
+            options: [
+                "Reply immediately to ask for the reward.",
+                "Pause and verify the offer independently.",
+                "Share an OTP to confirm your identity."
+            ],
+            answer: 1,
+            explanation: "Correct! Unexpected rewards should always be verified independently. Never share OTPs or banking details."
+        },
+
+        {
+            title: "The digital arrest threat",
+            message: "A caller claims to be a police officer and says your identity is involved in a serious crime. They demand that you stay on a video call and transfer money.",
+            warnings: [
+                "Threatening language",
+                "Impersonation of law enforcement",
+                "Pressure to remain on a video call",
+                "Demand for immediate money transfer"
+            ],
+            question: "How should you respond?",
+            options: [
+                "Transfer money to prove your innocence.",
+                "Follow every instruction from the caller.",
+                "End the call and verify through official channels."
+            ],
+            answer: 2,
+            explanation: "Correct! Genuine law enforcement does not conduct arrests through video calls or demand money transfers to settle cases."
+        },
+
+        {
+            title: "The fake placement offer",
+            message: "Congratulations! You are selected for a high-paying campus placement. Pay a registration fee immediately to confirm your job.",
+            warnings: [
+                "Guaranteed job without proper selection",
+                "Unexpected registration fee",
+                "Urgent payment demand",
+                "Unverified recruiter"
+            ],
+            question: "What should you do?",
+            options: [
+                "Pay the fee immediately.",
+                "Verify the recruiter with your placement cell.",
+                "Share your bank details with the recruiter."
+            ],
+            answer: 1,
+            explanation: "Correct! Verify job offers directly with your college placement cell or the company's official recruitment channel."
+        },
+
+        {
+            title: "The urgent banking message",
+            message: "Your bank account will be blocked today. Click this unknown link and enter your account details and OTP to prevent suspension.",
+            warnings: [
+                "Threat of account suspension",
+                "Unknown website link",
+                "Request for OTP",
+                "Urgent pressure to act"
+            ],
+            question: "What is the safest action?",
+            options: [
+                "Click the link and enter your OTP.",
+                "Forward the OTP to the sender.",
+                "Contact the bank using its official number or app."
+            ],
+            answer: 2,
+            explanation: "Correct! Never share OTPs. Contact your bank through its official app, website or verified phone number."
+        },
+
+        {
+            title: "The malicious application",
+            message: "You receive a message asking you to install an unknown application to receive a scholarship. The application requests access to SMS, contacts and other personal information.",
+            warnings: [
+                "Application from an unknown source",
+                "Unnecessary permissions",
+                "Unexpected scholarship offer",
+                "Potential access to private information"
+            ],
+            question: "What should you do?",
+            options: [
+                "Install it and grant all permissions.",
+                "Avoid installing it and verify the scholarship officially.",
+                "Share the application with friends."
+            ],
+            answer: 1,
+            explanation: "Correct! Install applications only from trusted sources and review permissions carefully before granting access."
+        }
+
+    ];
+
+    let currentScenario = 0;
+    let simulationScore = 0;
+    let answered = false;
+
+    const title = document.getElementById("scenarioTitle");
+    const message = document.getElementById("scenarioMessage");
+    const warningList = document.getElementById("warningList");
+    const question = document.getElementById("scenarioQuestion");
+    const feedback = document.getElementById("simulationFeedback");
+    const progress = document.getElementById("simulationProgress");
+    const nextButton = document.getElementById("nextScenario");
+    const tag = document.getElementById("scenarioTag");
+    const learningPoint = document.getElementById("learningPoint");
+    const result = document.getElementById("simulationResult");
+
+    function loadScenario() {
+
+        const scenario = scenarios[currentScenario];
+
+        answered = false;
+
+        tag.textContent = `SCENARIO ${currentScenario + 1} OF ${scenarios.length}`;
+        title.textContent = scenario.title;
+        message.textContent = scenario.message;
+        question.textContent = scenario.question;
+        progress.textContent = `Question ${currentScenario + 1} of ${scenarios.length}`;
+
+        warningList.replaceChildren();
+
+        scenario.warnings.forEach(warning => {
+            const item = document.createElement("li");
+            item.textContent = warning;
+            warningList.appendChild(item);
+        });
+
+        learningPoint.textContent = "Identify the warning signs and choose the safest response.";
+
+        feedback.textContent = "";
+        feedback.className = "feedback";
+
+        simulationChoices.replaceChildren();
+
+        scenario.options.forEach((option, index) => {
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "choice";
+            button.textContent = option;
+
+            button.addEventListener("click", () => {
+
+                if (answered) return;
+
+                answered = true;
+
+                const correct = index === scenario.answer;
+
+                if (correct) {
+                    simulationScore++;
+                }
+
+                simulationChoices.querySelectorAll(".choice").forEach((item, itemIndex) => {
+
+                    item.disabled = true;
+
+                    if (itemIndex === scenario.answer) {
+                        item.classList.add("correct");
+                    } else if (itemIndex === index && !correct) {
+                        item.classList.add("incorrect");
+                    }
+
+                });
+
+                feedback.textContent = correct
+                    ? scenario.explanation
+                    : "Incorrect. " + scenario.explanation;
+
+                feedback.style.color = correct ? "#16a36a" : "#dc4545";
+
+                learningPoint.textContent = scenario.explanation;
+
+                nextButton.disabled = false;
+
+            });
+
+            simulationChoices.appendChild(button);
+
+        });
+
+        nextButton.disabled = true;
+
+        nextButton.textContent =
+            currentScenario === scenarios.length - 1
+                ? "View Final Result →"
+                : "Next Scenario →";
+
+    }
+
+    
+nextButton.addEventListener("click", async () => {
+
+    if (!answered) return;
+
+    // Move to the next scenario
+    if (currentScenario < scenarios.length - 1) {
+
+        currentScenario++;
+        loadScenario();
+        return;
+
+    }
+
+    // Save final simulation score
+    nextButton.disabled = true;
+    nextButton.textContent = "Saving Result...";
+
+    try {
+
+        const response = await fetch("/api/submit-simulation", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                simulation_name: "Scam Awareness Simulation",
+                score: simulationScore,
+                total_questions: scenarios.length
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to save result");
+        }
+
+        // Display final result
+        document.getElementById("scenarioQuestion").hidden = true;
+        simulationChoices.hidden = true;
+        feedback.hidden = true;
+        nextButton.hidden = true;
+        progress.hidden = true;
+
+        result.hidden = false;
+
+        document.getElementById("finalSimulationScore").textContent =
+            `Your Score: ${simulationScore} / ${scenarios.length}`;
+
+        document.getElementById("finalSimulationMessage").textContent =
+            simulationScore === 5
+                ? "Excellent! You identified every scam correctly."
+                : simulationScore >= 3
+                    ? "Good effort! Review the learning points to improve your scam awareness."
+                    : "Keep learning! Review the warning signs and try the simulation again.";
+
+        console.log("Simulation result saved:", data);
+
+    } catch (error) {
+
+        console.error("Simulation saving error:", error);
+
+        feedback.textContent =
+            "Your score could not be saved. Please try again.";
+
+        feedback.style.color = "#dc4545";
+
+        nextButton.disabled = false;
+        nextButton.textContent = "Retry Saving Result →";
+
+    }
+
+});
+
+
+    document.getElementById("restartSimulation").addEventListener("click", () => {
+
+        currentScenario = 0;
+        simulationScore = 0;
+
+        result.hidden = true;
+        document.getElementById("scenarioQuestion").hidden = false;
+        simulationChoices.hidden = false;
+        feedback.hidden = false;
+        nextButton.hidden = false;
+        progress.hidden = false;
+
+        loadScenario();
+
+    });
+
+    loadScenario();
+
+}
+
+
+
 /* SCANNER INPUT MODES */
 
 const scannerModes = {

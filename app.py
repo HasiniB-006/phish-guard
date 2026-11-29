@@ -288,6 +288,7 @@ def update_verification_status(report_id):
 
 # ================= QUIZ API =================
 
+
 @app.route("/api/submit-quiz", methods=["POST"])
 def submit_quiz():
     data = request.get_json(silent=True)
@@ -298,30 +299,44 @@ def submit_quiz():
             "message": "Please provide quiz details"
         }), 400
 
-    quiz_name = data.get("quiz_name", "Phishing Awareness")
-    answers = data.get("answers")
+    quiz_name = data.get("quiz_name")
+    score = data.get("score")
+    total_questions = data.get("total_questions")
 
-    if not isinstance(answers, list) or not answers:
+    if quiz_name not in ["Pre-test", "Final Test"]:
         return jsonify({
             "status": "error",
-            "message": "Please provide quiz answers"
+            "message": "Invalid quiz name"
         }), 400
 
-    correct_answers = ["A", "B", "C", "A", "B"]
-
-    if len(answers) != len(correct_answers):
+    if not isinstance(score, int) or isinstance(score, bool):
         return jsonify({
             "status": "error",
-            "message": "Please answer all 5 questions"
+            "message": "Invalid score"
         }), 400
 
-    score = 0
+    if not isinstance(total_questions, int) or isinstance(total_questions, bool):
+        return jsonify({
+            "status": "error",
+            "message": "Invalid total questions"
+        }), 400
 
-    for i in range(len(correct_answers)):
-        if str(answers[i]).strip().upper() == correct_answers[i]:
-            score += 1
+    expected_questions = {
+        "Pre-test": 10,
+        "Final Test": 20
+    }
 
-    total_questions = len(correct_answers)
+    if total_questions != expected_questions[quiz_name]:
+        return jsonify({
+            "status": "error",
+            "message": "Incorrect number of questions"
+        }), 400
+
+    if score < 0 or score > total_questions:
+        return jsonify({
+            "status": "error",
+            "message": "Score is out of range"
+        }), 400
 
     connection = get_db_connection()
 

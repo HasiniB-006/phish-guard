@@ -396,6 +396,36 @@ function showFeedback(id, message, color = "#cbb9ff") {
     element.style.color = color;
 }
 
+async function saveQuizResult(quizName, score, totalQuestions) {
+    try {
+        const response = await fetch("/api/submit-quiz", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                quiz_name: quizName,
+                score: score,
+                total_questions: totalQuestions
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Unable to save quiz result");
+        }
+
+        console.log("Quiz result saved:", data);
+        return true;
+
+    } catch (error) {
+        console.error("Quiz saving error:", error);
+        alert("Your quiz result could not be saved. Please try again.");
+        return false;
+    }
+}
+
 
 // ==========================================
 // INSTANT LESSON ANSWER EXPLANATIONS
@@ -917,7 +947,7 @@ if (beginPretestBtn) {
 
 if ($("submitPretest")) {
 
-    $("submitPretest").addEventListener("click", () => {
+    $("submitPretest").addEventListener("click", async () => {
 
         if (preSubmitted) return;
 
@@ -938,6 +968,11 @@ if ($("submitPretest")) {
         }
 
         preScore = result.score;
+
+        const saved = await saveQuizResult("Pre-test", preScore, 10);
+
+        if (!saved) return;
+
         preSubmitted = true;
 
         const recommendation = preScore <= 5
@@ -1041,7 +1076,7 @@ if (finalTestButton) {
 
 if ($("submitFinalTest")) {
 
-    $("submitFinalTest").addEventListener("click", () => {
+    $("submitFinalTest").addEventListener("click", async () => {
 
         if (finalSubmitted) return;
 
@@ -1062,6 +1097,11 @@ if ($("submitFinalTest")) {
         }
 
         finalScore = result.score;
+
+        const saved = await saveQuizResult("Final Test", finalScore, 20);
+
+        if (!saved) return;
+
         finalSubmitted = true;
 
         showFeedback(

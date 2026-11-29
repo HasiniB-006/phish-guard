@@ -1,0 +1,367 @@
+
+from flask import Flask, request, jsonify, render_template
+
+from Backend.database import get_db_connection, initialize_database
+from Backend.trust_meter import analyze_url, analyze_message
+from Backend.campus_detector import analyze_campus_message
+
+app = Flask(__name__)
+
+initialize_database()
+
+
+# ================= FRONTEND PAGE ROUTES =================
+
+@app.route("/")
+def home():
+    return render_template("home.html")
+
+
+@app.route("/explore")
+def explore():
+    return render_template("explore.html")
+
+
+@app.route("/learning")
+def learning():
+    return render_template("learning.html")
+
+
+@app.route("/scammer-desk")
+def scammer_desk():
+    return render_template("scammer_desk.html")
+
+
+@app.route("/trust-meter")
+def trust_meter():
+    return render_template("trust_meter.html")
+
+
+@app.route("/behind-curtain")
+def behind_curtain():
+    return render_template("behind_curtain.html")
+
+
+@app.route("/campus-scanner")
+def campus_scanner():
+    return render_template("campus_scanner.html")
+
+
+# ================= HEALTH API =================
+
+@app.route("/api/health", methods=["GET"])
+def health():
+    return jsonify({
+        "status": "success",
+        "message": "Phish Guard backend is running"
+    })
+
+
+# ================= URL ANALYSIS API =================
+
+@app.route("/api/analyze-url", methods=["POST"])
+def check_url():
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    url = data.get("url", "").strip()
+
+    if not url:
+        return jsonify({
+            "status": "error",
+            "message": "URL is required"
+        }), 400
+
+    result = analyze_url(url)
+
+    return jsonify({
+        "status": "success",
+        "type": "url",
+        "input": url,
+        **result
+    })
+
+
+# ================= MESSAGE ANALYSIS API =================
+
+@app.route("/api/analyze-message", methods=["POST"])
+def check_message():
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    message = data.get("message", "").strip()
+
+    if not message:
+        return jsonify({
+            "status": "error",
+            "message": "Message is required"
+        }), 400
+
+    result = analyze_message(message)
+
+    return jsonify({
+        "status": "success",
+        "type": "message",
+        "input": message,
+        **result
+    })
+
+
+# ================= CAMPUS SCAM RADAR ANALYSIS =================
+
+@app.route("/api/campus-analyze", methods=["POST"])
+def analyze_campus():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    message = data.get("message", "")
+
+    if not isinstance(message, str) or not message.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Message is required"
+        }), 400
+
+    message = message.strip()
+    result = analyze_campus_message(message)
+
+    return jsonify({
+        "status": "success",
+        "type": "campus_message",
+        "input": message,
+        **result
+    })
+
+
+# ================= SUBMIT SCAM REPORT =================
+
+@app.route("/api/reports", methods=["POST"])
+def submit_report():
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Please provide report details"
+        }), 400
+
+    category = data.get("category", "")
+    description = data.get("description", "")
+    campus_area = data.get("campus_area", "")
+
+    if not isinstance(category, str) or not category.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Category is required"
+        }), 400
+
+    if not isinstance(description, str) or not description.strip():
+        return jsonify({
+            "status": "error",
+            "message": "Description is required"
+        }), 400
+
+    if not isinstance(campus_area, str):
+        return jsonify({
+            "status": "error",
+            "message": "Campus area must be text"
+        }), 400
+
+    category = category.strip()
+    description = description.strip()
+    campus_area = campus_area.strip()
+
+    result = analyze_campus_message(description)
+
+    connection = get_db_connection()
+
+    connection.execute("""
+        INSERT INTO scam_reports
+        (category, description, campus_area, risk_level,
+         risk_score, verification_status)
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        category,
+        description,
+        campus_area,
+        result["risk_level"],
+        result["risk_score"],
+        "Pending Verification"
+    ))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "message": "Scam report submitted successfully",
+        "report_analysis": result
+    }), 201
+
+
+# ================= VIEW SCAM REPORTS =================
+
+@app.route("/api/reports", methods=["GET"])
+def get_reports():
+    connection = get_db_connection()
+
+    reports = connection.execute(
+        "SELECT * FROM scam_reports ORDER BY id DESC"
+    ).fetchall()
+
+    connection.close()
+
+    return jsonify([dict(report) for report in reports])
+
+
+# ================= UPDATE REPORT VERIFICATION =================
+
+@app.route("/api/reports/<int:report_id>/verification", methods=["PUT"])
+def update_verification_status(report_id):
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({
+            "status": "error",
+            "message": "Please provide JSON input"
+        }), 400
+
+    verification_status = data.get("verification_status", "")
+
+    allowed_statuses = [
+        "Pending Verification",
+        "Verified",
+        "Rejected"
+    ]
+
+    if verification_status not in allowed_statuses:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid verification status"
+        }), 400
+
+    connection = get_db_connection()
+
+    report = connection.execute(
+        "SELECT id FROM scam_reports WHERE id = ?",
+        (report_id,)
+    ).fetchone()
+
+    if report is None:
+        connection.close()
+        return jsonify({
+            "status": "error",
+            "message": "Report not found"
+        }), 404
+
+    connection.execute("""
+        UPDATE scam_reports
+        SET verification_status = ?
+        WHERE id = ?
+    """, (verification_status, report_id))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "message": "Verification status updated successfully",
+        "report_id": report_id,
+        "verification_status": verification_status
+    })
+
+
+# ================= QUIZ API =================
+
+@app.route("/api/submit-quiz", methods=["POST"])
+def submit_quiz():
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide quiz details"
+        }), 400
+
+    quiz_name = data.get("quiz_name", "Phishing Awareness")
+    answers = data.get("answers")
+
+    if not isinstance(answers, list) or not answers:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide quiz answers"
+        }), 400
+
+    correct_answers = ["A", "B", "C", "A", "B"]
+
+    if len(answers) != len(correct_answers):
+        return jsonify({
+            "status": "error",
+            "message": "Please answer all 5 questions"
+        }), 400
+
+    score = 0
+
+    for i in range(len(correct_answers)):
+        if str(answers[i]).strip().upper() == correct_answers[i]:
+            score += 1
+
+    total_questions = len(correct_answers)
+
+    connection = get_db_connection()
+
+    connection.execute("""
+        INSERT INTO quiz_results
+        (quiz_name, score, total_questions)
+        VALUES (?, ?, ?)
+    """, (quiz_name, score, total_questions))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "quiz_name": quiz_name,
+        "score": score,
+        "total_questions": total_questions,
+        "percentage": round((score / total_questions) * 100, 2),
+        "message": "Quiz submitted successfully"
+    })
+
+
+# ================= VIEW QUIZ RESULTS =================
+
+@app.route("/api/quiz-results", methods=["GET"])
+def get_quiz_results():
+    connection = get_db_connection()
+
+    results = connection.execute("""
+        SELECT * FROM quiz_results
+        ORDER BY id DESC
+    """).fetchall()
+
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "results": [dict(result) for result in results]
+    })
+
+
+if __name__ == "__main__":
+    app.run(debug=True)

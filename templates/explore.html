@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Explore | PhishGuard{% endblock %}
+
+{% block content %}
+
+<section class="page-hero section-wrap">
+
+    <span class="eyebrow">THE PHISHGUARD EXPERIENCE</span>
+
+    <h1>
+        Explore your
+        <span class="gradient-text">digital defence zone.</span>
+    </h1>
+
+    <p>
+        Choose a module, explore a scenario and build the
+        confidence to make safer online decisions.
+    </p>
+
+</section>
+
+
+<section class="section-wrap section-block compact-top">
+
+    <div class="module-grid">
+
+        <a class="module-card"
+           href="{{ url_for('scammer_desk') }}">
+
+            <span class="card-number">01 / MODULE</span>
+
+            <div class="module-icon purple-icon">⌘</div>
+
+            <h3>Scammer's Desk</h3>
+
+            <p>
+                Learn to spot common scam patterns through
+                fictional awareness scenarios.
+            </p>
+
+            <span class="card-link">Open module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('trust_meter') }}">
+
+            <span class="card-number">02 / MODULE</span>
+
+            <div class="module-icon cyan-icon">◉</div>
+
+            <h3>Victim Trust Meter</h3>
+
+            <p>
+                Explore how urgency, trust and pressure
+                can affect digital decisions.
+            </p>
+
+            <span class="card-link">Open module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('behind_curtain') }}">
+
+            <span class="card-number">03 / MODULE</span>
+
+            <div class="module-icon purple-icon">◈</div>
+
+            <h3>Behind the Curtain</h3>
+
+            <p>
+                Understand social engineering and the
+                psychology behind common scams.
+            </p>
+
+            <span class="card-link">Open module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('campus_scanner') }}">
+
+            <span class="card-number">04 / MODULE</span>
+
+            <div class="module-icon cyan-icon">⌕</div>
+
+            <h3>Campus Scam Scanner</h3>
+
+            <p>
+                Review a suspicious message for selected
+                educational warning signs.
+            </p>
+
+            <span class="card-link">Open module ↗</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

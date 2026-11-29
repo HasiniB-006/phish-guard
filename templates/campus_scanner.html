@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+
+{% block title %}Campus Scam Scanner | PhishGuard{% endblock %}
+
+{% block content %}
+
+<section class="page-hero section-wrap">
+
+    <span class="eyebrow">MODULE 04 · MESSAGE AWARENESS</span>
+
+    <h1>
+        Campus Scam
+        <span class="gradient-text">Scanner.</span>
+    </h1>
+
+    <p>
+       
+    Paste a message to check it for selected educational
+    warning signs. Your text is sent to the Phish Guard
+    server for rule-based analysis.
+
+    </p>
+
+</section>
+
+
+<section class="section-wrap scanner-layout">
+
+    <div class="scanner-panel">
+
+        <label for="messageInput">
+            PASTE A MESSAGE TO REVIEW
+        </label>
+
+        <textarea
+            id="messageInput"
+            maxlength="3000"
+            placeholder="Paste message text here (remove personal details first)...">
+        </textarea>
+
+        <div class="scanner-meta">
+
+            <span id="charCount">0 / 3000</span>
+
+            <button class="btn btn-primary" id="scanButton">
+                Check warning signs ↗
+            </button>
+
+        </div>
+
+        <p class="privacy-note">
+            For privacy, avoid entering names, phone numbers,
+            account details or other personal information.
+        </p>
+
+    </div>
+
+
+    <div class="scanner-result" id="scannerResult" aria-live="polite">
+
+        <div class="result-empty">
+
+            <span class="module-icon cyan-icon">⌕</span>
+
+            <h3>Your review appears here</h3>
+
+            <p>
+                We'll look for selected patterns such as urgency,
+                requests for sensitive information and unexpected
+                payment demands.
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/campus_scanner.js') }}"></script>
+
+{% endblock %}

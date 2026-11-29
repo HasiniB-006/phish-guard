@@ -1,0 +1,328 @@
+
+{% extends "base.html" %}
+
+{% block title %}PhishGuard | Think Before You Click{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="hero section-wrap">
+
+    <div class="hero-copy">
+
+        <div class="eyebrow">
+            <span class="pulse-dot"></span>
+            YOUR DIGITAL SAFETY COMPANION
+        </div>
+
+        <h1>
+            Think Before<br>
+            You <span class="gradient-text">Click.</span><br>
+            <span class="thin-line">Stay one step ahead.</span>
+        </h1>
+
+        <p class="lead">
+            The digital world moves fast. Learn to recognise
+            online scams, understand common cyber tricks and
+            make safer digital decisions with PhishGuard.
+        </p>
+
+        <div class="button-row">
+
+            <a class="btn btn-primary"
+               href="{{ url_for('learning') }}">
+                Start Learning <span>↗</span>
+            </a>
+
+            <a class="btn btn-ghost"
+               href="{{ url_for('explore') }}">
+                Explore PhishGuard
+            </a>
+
+        </div>
+
+        <div class="micro-note">
+            <span>✦</span>
+            Learn smart. Stay alert. Stay protected.
+        </div>
+
+    </div>
+
+
+    <!-- HERO VISUAL -->
+
+    <div class="hero-art">
+
+        <div class="orbit orbit-a"></div>
+        <div class="orbit orbit-b"></div>
+
+        <div class="shield-glow"></div>
+
+        <div class="shield-core">
+            <div class="shield-inner">✓</div>
+        </div>
+
+        <div class="float-chip chip-top">
+
+            <span class="chip-icon cyan">⌁</span>
+
+            <span>
+                <b>Stay protected</b>
+                <small>Think before you click</small>
+            </span>
+
+        </div>
+
+        <div class="float-chip chip-bottom">
+
+            <span class="chip-icon purple">⌕</span>
+
+            <span>
+                <b>Spot warning signs</b>
+                <small>Pause · Check · Verify</small>
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUICK INTRODUCTION -->
+
+<section class="stats-strip section-wrap">
+
+    <div>
+        <strong>01</strong>
+        <span>Explore interactive modules</span>
+    </div>
+
+    <div>
+        <strong>02</strong>
+        <span>Learn practical cyber awareness</span>
+    </div>
+
+    <div>
+        <strong>03</strong>
+        <span>Test and track your progress</span>
+    </div>
+
+</section>
+
+
+<!-- FOUR MODULES -->
+
+<section class="section-wrap section-block"
+         id="explore-preview">
+
+    <div class="section-heading">
+
+        <span class="eyebrow">DISCOVER PHISHGUARD</span>
+
+        <h2>
+            Explore the
+            <span class="gradient-text">digital defence zone.</span>
+        </h2>
+
+        <p>
+            Four interactive experiences to help you recognise
+            suspicious patterns and build safer online habits.
+        </p>
+
+    </div>
+
+
+    <div class="module-grid">
+
+        <a class="module-card"
+           href="{{ url_for('scammer_desk') }}">
+
+            <span class="card-number">01 / MODULE</span>
+
+            <div class="module-icon purple-icon">⌘</div>
+
+            <h3>Scammer's Desk</h3>
+
+            <p>
+                Explore fictional scam scenarios and learn
+                to recognise common warning signs.
+            </p>
+
+            <span class="card-link">Explore module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('trust_meter') }}">
+
+            <span class="card-number">02 / MODULE</span>
+
+            <div class="module-icon cyan-icon">◉</div>
+
+            <h3>Victim Trust Meter</h3>
+
+            <p>
+                Reflect on everyday digital decisions and
+                learn how trust can be manipulated.
+            </p>
+
+            <span class="card-link">Explore module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('behind_curtain') }}">
+
+            <span class="card-number">03 / MODULE</span>
+
+            <div class="module-icon purple-icon">◈</div>
+
+            <h3>Behind the Curtain</h3>
+
+            <p>
+                Understand social engineering,
+                impersonation and the psychology of scams.
+            </p>
+
+            <span class="card-link">Explore module ↗</span>
+
+        </a>
+
+
+        <a class="module-card"
+           href="{{ url_for('campus_scanner') }}">
+
+            <span class="card-number">04 / MODULE</span>
+
+            <div class="module-icon cyan-icon">⌕</div>
+
+            <h3>Campus Scam Scanner</h3>
+
+            <p>
+                Check a message for educational warning signs
+                without sending it to a server.
+            </p>
+
+            <span class="card-link">Explore module ↗</span>
+
+        </a>
+
+    </div>
+
+
+    <div class="center-action">
+
+        <a class="btn btn-ghost"
+           href="{{ url_for('explore') }}">
+            View all modules <span>↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT SECTION -->
+
+<section class="about-section" id="about">
+
+    <div class="section-wrap about-layout">
+
+        <div>
+
+            <span class="eyebrow">
+                THE IDEA BEHIND THE SHIELD
+            </span>
+
+            <h2>
+                Awareness is your<br>
+                <span class="gradient-text">
+                    strongest defence.
+                </span>
+            </h2>
+
+        </div>
+
+
+        <div class="about-copy">
+
+            <p>
+                PhishGuard is a student-focused cybersecurity
+                awareness platform. It brings together interactive
+                scenarios, educational tools and structured lessons
+                to help people spot suspicious online activity
+                and make informed decisions.
+            </p>
+
+            <p>
+                Our goal is simple: make cyber awareness
+                understandable, practical and accessible.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- TEAM MEMBERS -->
+
+    <div class="section-wrap team-panel">
+
+        <div>
+
+            <span class="eyebrow">BUILT WITH PURPOSE</span>
+
+            <h3>Created by our team</h3>
+
+        </div>
+
+
+        <div class="team-list">
+
+            <span>Sudipta Mishra</span>
+
+            <span>Bala Hasini Bejawada</span>
+
+            <span>Sanusha Suresh S</span>
+
+            <span>Bhagyalakshmi R</span>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- START LEARNING SECTION -->
+
+<section class="learning-banner section-wrap">
+
+    <div>
+
+        <span class="eyebrow">YOUR LEARNING JOURNEY</span>
+
+        <h2>
+            Know more.
+            <span class="gradient-text">Click safer.</span>
+        </h2>
+
+        <p>
+            Take a pre-test, complete four bite-sized lessons,
+            try mini-quizzes and compare your results.
+        </p>
+
+    </div>
+
+    <a class="btn btn-primary"
+       href="{{ url_for('learning') }}">
+        Enter Learning Hub ↗
+    </a>
+
+</section>
+
+{% endblock %}

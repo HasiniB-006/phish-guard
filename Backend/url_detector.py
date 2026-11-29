@@ -1,6 +1,6 @@
 
-from feature_extractor import extract_features
-from risk_calculator import calculate_risk
+from .feature_extractor import extract_features
+from .risk_calculator import calculate_risk
 
 
 def detect_url(url):

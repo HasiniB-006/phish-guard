@@ -1,8 +1,8 @@
 
 import sqlite3
+from pathlib import Path
 
-DATABASE_NAME = "phishguard.db"
-
+DATABASE_NAME = Path(__file__).resolve().parent / "phishguard.db"
 
 def get_db_connection():
     connection = sqlite3.connect(DATABASE_NAME)
@@ -48,17 +48,16 @@ def initialize_database():
     )
 
     # Quiz results table
+        # Quiz results table
     connection.execute("""
-    CREATE TABLE IF NOT EXISTS scam_reports (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        category TEXT NOT NULL,
-        description TEXT NOT NULL,
-        campus_area TEXT,
-        risk_level TEXT,
-        risk_score INTEGER,
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-    )
-""")
+        CREATE TABLE IF NOT EXISTS quiz_results (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            quiz_name TEXT NOT NULL,
+            score INTEGER NOT NULL,
+            total_questions INTEGER NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
 
     connection.commit()
     connection.close()

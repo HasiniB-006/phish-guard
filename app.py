@@ -454,5 +454,102 @@ def get_quiz_results():
     })
 
 
+# ==========================================
+# LESSON PROGRESS API
+# ==========================================
+
+@app.route("/api/lesson-progress", methods=["POST"])
+def save_lesson_progress():
+
+    data = request.get_json(silent=True)
+
+    if not data:
+        return jsonify({
+            "status": "error",
+            "message": "Please provide lesson details"
+        }), 400
+
+    learner_id = data.get("learner_id")
+    lesson_id = data.get("lesson_id")
+    score = data.get("score")
+
+    if not isinstance(learner_id, str) or not learner_id.strip() or len(learner_id) > 100:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid learner ID"
+        }), 400
+
+    if type(lesson_id) is not int or not 0 <= lesson_id < 20:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid lesson ID"
+        }), 400
+
+    if type(score) is not int or score != 3:
+        return jsonify({
+            "status": "error",
+            "message": "A score of 3/3 is required to complete a lesson"
+        }), 400
+
+    connection = get_db_connection()
+
+    connection.execute("""
+        INSERT INTO lesson_progress
+            (learner_id, lesson_id, score)
+        VALUES (?, ?, ?)
+        ON CONFLICT(learner_id, lesson_id)
+        DO UPDATE SET
+            score = excluded.score,
+            completed_at = CURRENT_TIMESTAMP
+    """, (learner_id.strip(), lesson_id, score))
+
+    connection.commit()
+    connection.close()
+
+    return jsonify({
+        "status": "success",
+        "message": "Lesson progress saved successfully",
+        "lesson_id": lesson_id,
+        "score": score
+    })
+
+
+@app.route("/api/lesson-progress/<learner_id>", methods=["GET"])
+def get_lesson_progress(learner_id):
+
+    if not learner_id.strip() or len(learner_id) > 100:
+        return jsonify({
+            "status": "error",
+            "message": "Invalid learner ID"
+        }), 400
+
+    connection = get_db_connection()
+
+    results = connection.execute("""
+        SELECT lesson_id, score, completed_at
+        FROM lesson_progress
+        WHERE learner_id = ?
+        ORDER BY lesson_id
+    """, (learner_id,)).fetchall()
+
+    connection.close()
+
+    completed_lessons = [
+        {
+            "lesson_id": row["lesson_id"],
+            "score": row["score"],
+            "completed_at": row["completed_at"]
+        }
+        for row in results
+    ]
+
+    return jsonify({
+        "status": "success",
+        "completed_lessons": completed_lessons,
+        "total_completed": len(completed_lessons)
+    })
+
+
+
 if __name__ == "__main__":
     app.run(debug=True)

@@ -72,6 +72,18 @@ def initialize_database():
         )
     """)
 
+    # Lesson progress table
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS lesson_progress (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            learner_id TEXT NOT NULL,
+            lesson_id INTEGER NOT NULL,
+            score INTEGER NOT NULL,
+            completed_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (learner_id, lesson_id)
+        )
+    """)
+
     connection.commit()
     connection.close()
 

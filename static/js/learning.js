@@ -340,6 +340,87 @@ let finalSubmitted = false;
 
 const $ = id => document.getElementById(id);
 
+// ==========================================
+// PERSISTENT LEARNER AND LESSON PROGRESS
+// ==========================================
+
+let learnerId = localStorage.getItem("phishguard_learner_id");
+
+if (!learnerId) {
+    learnerId = "learner_" + (
+        window.crypto?.randomUUID
+            ? window.crypto.randomUUID()
+            : Date.now() + "_" + Math.random().toString(36).slice(2)
+    );
+
+    localStorage.setItem("phishguard_learner_id", learnerId);
+}
+
+
+// Save a completed lesson to SQLite
+async function saveLessonProgress(lessonId, score) {
+    try {
+        const response = await fetch("/api/lesson-progress", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                learner_id: learnerId,
+                lesson_id: lessonId,
+                score: score
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not save lesson progress");
+        }
+
+        console.log("Lesson progress saved:", data);
+        return true;
+
+    } catch (error) {
+        console.error("Lesson progress error:", error);
+        alert("Your lesson progress could not be saved. Please try again.");
+        return false;
+    }
+}
+
+
+// Load previously completed lessons from SQLite
+async function loadSavedLessonProgress() {
+    try {
+        const response = await fetch(
+            `/api/lesson-progress/${encodeURIComponent(learnerId)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Could not load lesson progress");
+        }
+
+        completedLessons = new Set(
+            data.completed_lessons.map(item => item.lesson_id)
+        );
+
+        renderModules();
+        updateProgress();
+        updateFinalButton();
+
+        console.log(
+            "Previously completed lessons:",
+            [...completedLessons]
+        );
+
+    } catch (error) {
+        console.error("Loading lesson progress error:", error);
+    }
+}
+
+
 
 // ==========================================
 // QUESTION RENDERING
@@ -793,7 +874,7 @@ function openLesson(index) {
     );
 
     // Submit quiz
-    $("submitLessonQuiz").addEventListener("click", () => {
+ $("submitLessonQuiz").addEventListener("click", async () => {
 
         const result = calculateScore(
             lesson.quiz,
@@ -829,9 +910,14 @@ function openLesson(index) {
         lessonScores[index] = score;
 
         // Complete ONLY when all three are correct.
+        // Complete ONLY when all three are correct.
         if (score === 3) {
 
-            completedLessons.add(index);
+            const saved = await saveLessonProgress(index, score);
+
+            if (!saved) return;
+
+                completedLessons.add(index);
 
             $("submitLessonQuiz").disabled = true;
 
@@ -1190,6 +1276,10 @@ function showResults() {
 // REVIEW LESSONS
 // ==========================================
 
+// ==========================================
+// REVIEW LESSONS
+// ==========================================
+
 const reviewButton = $("reviewLessonsBtn");
 
 if (reviewButton) {
@@ -1219,6 +1309,7 @@ if (reviewButton) {
     });
 
 }
+
 
 
 // ==========================================
@@ -1269,3 +1360,4 @@ if ($("goToFinalTestBtn")) {
 }
 
 updateProgress();
+loadSavedLessonProgress();
